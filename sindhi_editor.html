@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="sd" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sindhi Professional A4 Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lateef&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --print-fs: 22pt;
+            --print-lh: 1.8;
+            --print-align: right;
+        }
+
+        @media screen {
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { font-family: 'Segoe UI', sans-serif; background: #0f172a; padding: 20px; color: #fff; }
+            .container { max-width: 1000px; margin: 0 auto; background: #1e293b; padding: 25px; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+            
+            h1 { text-align: center; margin-bottom: 20px; color: #818cf8; font-size: 1.5rem; }
+
+            /* Toolbar Styling */
+            .toolbar { 
+                display: flex; flex-wrap: wrap; gap: 10px; background: #334155; 
+                padding: 15px; border-radius: 10px 10px 0 0; border-bottom: 2px solid #475569;
+                align-items: center; justify-content: center;
+            }
+            
+            .toolbar-group { display: flex; gap: 5px; border-right: 1px solid #475569; padding: 0 10px; }
+            .toolbar-group:last-child { border-right: none; }
+
+            .tool-btn { 
+                background: #1e293b; color: white; border: 1px solid #475569; 
+                padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: bold;
+            }
+            .tool-btn:hover { background: #6366f1; }
+
+            select { padding: 8px; border-radius: 5px; background: #0f172a; color: white; border: 1px solid #475569; }
+
+            /* Editor Area */
+            #editor { 
+                width: 100%; min-height: 450px; padding: 30px; 
+                background: white; color: black; border-radius: 0 0 10px 10px;
+                font-family: 'Lateef', serif; font-size: 22px; direction: rtl; 
+                line-height: 1.8; overflow-y: auto; outline: none;
+            }
+
+            .btn-download { 
+                display: block; width: 100%; margin-top: 20px; padding: 15px; 
+                background: #6366f1; color: white; border: none; border-radius: 10px; 
+                font-weight: bold; font-size: 18px; cursor: pointer; transition: 0.3s;
+            }
+            .btn-download:hover { background: #4f46e5; transform: translateY(-2px); }
+
+            #printArea { display: none; }
+        }
+
+        /* Print Logic */
+        @media print {
+            @page { size: A4; margin: 20mm; }
+            body { background: white !important; color: black !important; }
+            .container, .toolbar, .btn-download, h1 { display: none !important; }
+
+            #printArea { 
+                display: block !important; 
+                direction: rtl; 
+                text-align: var(--print-align); 
+                font-family: 'Lateef', serif; 
+                line-height: var(--print-lh);
+                font-size: var(--print-fs);
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
+            /* Preserve formatting */
+            #printArea b, #printArea strong { font-weight: bold; }
+            #printArea i { font-style: italic; }
+            #printArea u { text-decoration: underline; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1> سنڌي پروفيشنل ايڊيٽر</h1>
+    
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <button class="tool-btn" onclick="execCmd('bold')">B</button>
+            <button class="tool-btn" onclick="execCmd('italic')"><i>I</i></button>
+            <button class="tool-btn" onclick="execCmd('underline')"><u>U</u></button>
+        </div>
+
+        <div class="toolbar-group">
+            <button class="tool-btn" onclick="setAlign('right')">RA</button>
+            <button class="tool-btn" onclick="setAlign('center')">C</button>
+            <button class="tool-btn" onclick="setAlign('left')">LA</button>
+        </div>
+
+        <div class="toolbar-group">
+            <label style="font-size: 12px;">Font:</label>
+            <select id="fontSize" onchange="updateStyle()">
+                <option value="18pt">18pt</option>
+                <option value="22pt" selected>22pt</option>
+                <option value="28pt">28pt</option>
+                <option value="34pt">34pt</option>
+            </select>
+        </div>
+
+        <div class="toolbar-group">
+            <label style="font-size: 12px;">Spacing:</label>
+            <select id="lineHeight" onchange="updateStyle()">
+                <option value="1.2">Single</option>
+                <option value="1.5">1.5</option>
+                <option value="1.8" selected>Double (1.8)</option>
+                <option value="2.5">Wide (2.5)</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="editor" contenteditable="true" spellcheck="false">
+        هتي پنهنجو سنڌي متن لکو...
+    </div>
+
+    <button class="btn-download" onclick="generatePDF()">Download Professional PDF</button>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+    // Basic Text Formatting
+    function execCmd(cmd) {
+        document.execCommand(cmd, false, null);
+    }
+
+    // Alignment Setting
+    function setAlign(align) {
+        document.getElementById('editor').style.textAlign = align;
+        document.documentElement.style.setProperty('--print-align', align);
+    }
+
+    // Update Live Style
+    function updateStyle() {
+        const editor = document.getElementById('editor');
+        const fs = document.getElementById('fontSize').value;
+        const lh = document.getElementById('lineHeight').value;
+
+        editor.style.fontSize = fs;
+        editor.style.lineHeight = lh;
+
+        // Set variables for print
+        document.documentElement.style.setProperty('--print-fs', fs);
+        document.documentElement.style.setProperty('--print-lh', lh);
+    }
+
+    function generatePDF() {
+        const content = document.getElementById('editor').innerHTML;
+        const printArea = document.getElementById('printArea');
+
+        if (content.trim() === "" || content === "هتي پنهنجو سنڌي متن لکو...") {
+            alert("مهرباني ڪري ڪجھ لکو!");
+            return;
+        }
+
+        printArea.innerHTML = content;
+
+        // Slight delay for rendering
+        setTimeout(() => {
+            window.print();
+        }, 500);
+    }
+</script>
+
+</body>
+</html>
